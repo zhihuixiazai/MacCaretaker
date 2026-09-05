@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+
+# Swift / Xcode
+.build/
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+
+# Optional frontend tooling
+node_modules/
+dist/
+
+# Local secrets and runtime output
+.env
+.env.*
+!.env.example
+*.log
+coverage/
