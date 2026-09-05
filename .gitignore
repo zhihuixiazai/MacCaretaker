@@ -20,3 +20,6 @@ dist/
 !.env.example
 *.log
 coverage/
+
+# Generated engine binaries
+Engine/Artifacts/

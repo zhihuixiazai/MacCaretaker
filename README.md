@@ -34,3 +34,26 @@
 - 官方 Mac 应用：https://mole.fit
 
 本项目尚未引入上游源码，也尚未确定自身发布许可证。
+
+## 构建与运行
+
+首版骨架支持 Apple Silicon、macOS 14+。当前引擎明确处于待集成状态，页面不执行扫描或删除。
+
+使用现有 Apple Command Line Tools 即可构建本地开发 App：
+
+```sh
+./Scripts/build-local.sh
+open build/MacCaretaker.app
+```
+
+安装完整 Xcode 后，可打开 `MacCaretaker.xcodeproj`，选择共享的 `MacCaretaker` Scheme 运行。当前使用本地临时签名，未做 Developer ID 分发签名或公证。
+
+核心模块测试：
+
+```sh
+./Scripts/test.sh
+```
+
+`Engine/README.md` 说明后续引擎集成步骤。当前只建立清单、加载校验和构建资源路径，未引入上游源码与二进制。
+
+当前 Command Line Tools 环境缺少 Swift Testing 模块；可运行 `./Scripts/smoke-test.sh` 完成不依赖该框架的核心验证。完整测试套件需带 Swift Testing 的 Xcode 工具链。
