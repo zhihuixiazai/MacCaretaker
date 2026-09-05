@@ -27,6 +27,27 @@
 
 [完整安装与使用说明](https://github.com/terrencebupt/MacCaretaker#下载与安装) · [人工测试清单](https://github.com/terrencebupt/MacCaretaker/blob/main/docs/MANUAL_TEST.md)
 
+## 卸载 Mac 管家
+
+以下步骤用于卸载本应用；卸载其他软件请使用“应用管理”页面。
+
+1. 如有需要恢复的清理项目，先在“操作记录”中恢复，并等待当前任务完成。
+2. 从应用菜单选择退出，或在菜单栏面板点击“退出 Mac 管家”。开启菜单栏监控时，仅关闭主窗口不会退出应用。
+3. 打开 Finder 的“应用程序”，将 **MacCaretaker.app（Mac 管家）** 移至废纸篓。如果安装在其他目录，请移走对应的 App。
+
+删除 App 后，内置引擎随 App 一同移除，无需另外卸载 Mole 或 Homebrew；不会影响你自行安装的 Mole。个人设置和操作记录默认保留，方便重新安装后继续使用。卸载不会自动恢复此前清理的文件，也不会清空废纸篓。
+
+### 可选：删除设置与操作记录
+
+确认不再需要记录和应用内恢复入口后，先退出 Mac 管家。在 Finder 中选择“前往 → 前往文件夹…”（Shift + Command + G），分别输入以下路径，仅将对应项目移至废纸篓；不存在的项目可跳过。
+
+| 路径 | 内容与影响 |
+| --- | --- |
+| `~/Library/Application Support/com.terrence.maccaretaker` | 扫描历史和清理恢复记录。删除后，重新安装也无法通过这些记录恢复文件；原先移入废纸篓的文件仍留在废纸篓，可用 Finder 手动处理。 |
+| `~/Library/Preferences/com.terrence.maccaretaker.plist` | 外观、菜单栏、采样间隔、扫描目录和保护目录等偏好设置。 |
+
+其中 `~` 表示你的个人文件夹。仅删除表格中属于本应用的项目，不要删除整个 Library、Application Support 或 Preferences 文件夹。若只是升级或重装修复，通常无需删除这些数据。
+
 ## 校验与验证范围
 
 同时下载 DMG 和 `.sha256` 文件，在下载目录执行：
