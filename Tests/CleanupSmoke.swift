@@ -24,6 +24,7 @@ import MacCaretakerCore
         let selected = plan.items.first { $0.path == a.path }!
         let results = try service.execute(plan: plan, selected: [selected.id], protections: [], running: [], trash: { url in
             try FileManager.default.moveItem(at: url, to: trash.appendingPathComponent(url.lastPathComponent))
+            return trash.appendingPathComponent(url.lastPathComponent)
         })
         precondition(results.count == 1 && results[0].success)
         precondition(fm.fileExists(atPath: b.path) && !fm.fileExists(atPath: a.path))
@@ -58,6 +59,7 @@ import MacCaretakerCore
         precondition(!runningResult[0].success)
         let appResult = try service.execute(plan: appPlan, selected: Set(appPlan.items.map(\.id)), protections: [], running: [], trash: { url in
             try FileManager.default.moveItem(at: url, to: trash.appendingPathComponent(url.lastPathComponent))
+            return trash.appendingPathComponent(url.lastPathComponent)
         })
         precondition(appResult[0].success)
         print("PASS: exact selection, changed plan, protection, symlink replacement, project markers, cancellation, running app, application move")

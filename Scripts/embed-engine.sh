@@ -11,3 +11,5 @@ done
 cp "$ROOT/Engine/EngineManifest.json" "$APP/Contents/Resources/EngineManifest.json"
 cp -R "$ROOT/Engine/Notices/." "$APP/Contents/Resources/ThirdPartyNotices/"
 cp "$ROOT/Engine/engine-lock.json" "$APP/Contents/Resources/engine-lock.json"
+
+cp "$ROOT/App/Resources/USER_GUIDE.html" "$APP/Contents/Resources/USER_GUIDE.html"

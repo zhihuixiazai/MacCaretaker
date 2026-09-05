@@ -5,10 +5,10 @@
  objectVersion = 56;
  objects = {
  A00000000000000000000001 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1600;}; buildConfigurationList = A00000000000000000000020; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, Base); mainGroup = A00000000000000000000002; productRefGroup = A00000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (A00000000000000000000004); packageReferences = (A00000000000000000000030);};
- A00000000000000000000002 = {isa = PBXGroup; children = (A00000000000000000000010,A00000000000000000000011,A00000000000000000000016,A00000000000000000000003); sourceTree = "<group>";};
+ A00000000000000000000002 = {isa = PBXGroup; children = (A00000000000000000000010,A00000000000000000000018,A00000000000000000000011,A00000000000000000000016,A00000000000000000000003); sourceTree = "<group>";};
  A00000000000000000000003 = {isa = PBXGroup; children = (A00000000000000000000012); name = Products; sourceTree = "<group>";};
  A00000000000000000000004 = {isa = PBXNativeTarget; buildConfigurationList = A00000000000000000000021; buildPhases = (A00000000000000000000005,A00000000000000000000006,A00000000000000000000007,A00000000000000000000008); buildRules = (); dependencies = (); name = MacCaretaker; packageProductDependencies = (A00000000000000000000031); productName = MacCaretaker; productReference = A00000000000000000000012; productType = "com.apple.product-type.application";};
- A00000000000000000000005 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000013); runOnlyForDeploymentPostprocessing = 0;};
+ A00000000000000000000005 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000013,A00000000000000000000019); runOnlyForDeploymentPostprocessing = 0;};
  A00000000000000000000006 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000015); runOnlyForDeploymentPostprocessing = 0;};
  A00000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000014,A00000000000000000000017); runOnlyForDeploymentPostprocessing = 0;};
  A00000000000000000000008 = {isa = PBXShellScriptBuildPhase; buildActionMask = 2147483647; files = (); inputPaths = (); outputPaths = (); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/bash; shellScript = "\"$SRCROOT/Scripts/embed-engine.sh\" \"$TARGET_BUILD_DIR/$WRAPPER_NAME\""; alwaysOutOfDate = 1;};
@@ -20,6 +20,8 @@
  A00000000000000000000015 = {isa = PBXBuildFile; productRef = A00000000000000000000031;};
  A00000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = image.icns; path = App/Resources/AppIcon.icns; sourceTree = "<group>";};
  A00000000000000000000017 = {isa = PBXBuildFile; fileRef = A00000000000000000000016;};
+ A00000000000000000000018 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/AppServices.swift; sourceTree = "<group>";};
+ A00000000000000000000019 = {isa = PBXBuildFile; fileRef = A00000000000000000000018;};
  A00000000000000000000020 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000022,A00000000000000000000023); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
  A00000000000000000000021 = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000024,A00000000000000000000025); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
  A00000000000000000000022 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = macosx; MACOSX_DEPLOYMENT_TARGET = 14.0; SWIFT_VERSION = 6.0;}; name = Debug;};

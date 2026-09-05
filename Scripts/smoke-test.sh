@@ -8,4 +8,6 @@ xcrun swiftc -swift-version 6 -parse-as-library -target arm64-apple-macos14.0 -I
 build/core-smoke
 xcrun swiftc -swift-version 6 -parse-as-library -target arm64-apple-macos14.0 -I build/modules Tests/CleanupSmoke.swift build/modules/Core.o -o build/cleanup-smoke
 build/cleanup-smoke
+xcrun swiftc -swift-version 6 -parse-as-library -target arm64-apple-macos14.0 -I build/modules Tests/LifecycleSmoke.swift build/modules/Core.o -o build/lifecycle-smoke
+build/lifecycle-smoke
 codesign --verify --strict build/MacCaretaker.app

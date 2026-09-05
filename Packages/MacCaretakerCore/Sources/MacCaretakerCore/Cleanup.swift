@@ -3,8 +3,8 @@ import CryptoKit
 import AppKit
 import Darwin
 
-public enum CleanupKind: String, CaseIterable, Sendable {
-    case installers = "安装包", projects = "项目产物", caches = "应用缓存", application = "应用本体"
+public enum CleanupKind: String, CaseIterable, Sendable, Codable {
+    case files = "所选文件", installers = "安装包", projects = "项目产物", caches = "应用缓存", application = "应用本体"
 }
 public struct CleanupCandidate: Identifiable, Sendable {
     public let id: UUID
@@ -27,6 +27,7 @@ public struct CleanupResult: Sendable, Identifiable {
     public let path: String
     public let success: Bool
     public let message: String
+    public var trashPath: String? = nil
 }
 public enum CleanupError: LocalizedError {
     case refused(String)
@@ -69,6 +70,11 @@ public struct CleanupService: Sendable {
         case .caches:
             guard url.deletingLastPathComponent().path == home.appendingPathComponent("Library/Caches").path,
                   let id = bundleID, url.lastPathComponent == id, !id.hasPrefix("com.apple."), !running.contains(id), NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty else { throw CleanupError.refused("缓存归属不明确、受保护或应用正在运行") }
+        case .files:
+            let forbidden = ["Library", ".Trash", ".ssh", ".gnupg", ".codex"]
+            guard within(path, home.path), !forbidden.contains(where: { within(path, home.appendingPathComponent($0).path) }),
+                  !url.lastPathComponent.hasPrefix("."),
+                  (try fm.attributesOfItem(atPath: path)[.type] as? FileAttributeType) == .typeRegular else { throw CleanupError.refused("仅支持个人目录中的普通文件；系统、配置和目录不在此入口处理") }
         case .installers:
             guard within(path, home.path), !within(path, home.appendingPathComponent("Library").path), !within(path, home.appendingPathComponent(".Trash").path),
                   ["dmg", "pkg", "mpkg", "iso", "xip"].contains(url.pathExtension.lowercased()) else { throw CleanupError.refused("不是支持的个人目录安装包") }
@@ -100,7 +106,7 @@ public struct CleanupService: Sendable {
             if type == .typeRegular { size += bytes }
             let inode = (attrs[.systemFileNumber] as? NSNumber)?.stringValue ?? "?"
             let change = attrs[.creationDate] as? Date ?? .distantPast
-            var row = "\(file.path)|\(inode)|\(type?.rawValue ?? "?")|\(bytes)|\(modified.timeIntervalSince1970)|\(change.timeIntervalSince1970)"
+            var row = "\(String(file.path.dropFirst(url.path.count)))|\(inode)|\(type?.rawValue ?? "?")|\(bytes)|\(modified.timeIntervalSince1970)|\(change.timeIntervalSince1970)"
             if type == .typeSymbolicLink { row += try fm.destinationOfSymbolicLink(atPath: file.path) }
             digest.update(data: Data(row.utf8))
         }
@@ -125,7 +131,9 @@ public struct CleanupService: Sendable {
         guard fm.isReadableFile(atPath: root.path) else { throw CleanupError.refused("目录不可读") }
         var targets: [(URL, String?)] = []
         var warnings: [String] = []
-        if kind == .application {
+        if kind == .files {
+            targets = [(root, nil)]
+        } else if kind == .application {
             targets = [(root, Bundle(url: root)?.bundleIdentifier)]
         } else if kind == .caches {
             let cacheRoot = home.appendingPathComponent("Library/Caches")
@@ -150,7 +158,9 @@ public struct CleanupService: Sendable {
             }
         }
         var items: [CleanupCandidate] = []
+        let inspectionDeadline = Date().addingTimeInterval(120)
         for (url, id) in targets {
+            if Date() > inspectionDeadline { warnings.append("候选检查达到时间上限，请缩小范围"); break }
             if cancellation.isCancelled { throw CancellationError() }
             do {
                 try validate(url, kind: kind, bundleID: id, protections: protections, running: running)
@@ -172,25 +182,59 @@ public struct CleanupService: Sendable {
         }
         return CleanupPlan(id: UUID(), created: Date(), items: items.sorted { $0.size > $1.size }, warnings: Array(warnings.prefix(100)))
     }
-    public func execute(plan: CleanupPlan, selected: Set<UUID>, protections: [String], running: Set<String>, cancellation: CancellationFlag = CancellationFlag(), trash: @Sendable (URL) throws -> Void = { url in _ = try FileManager.default.trashItem(at: url, resultingItemURL: nil) }) throws -> [CleanupResult] {
+    public func execute(plan: CleanupPlan, selected: Set<UUID>, protections: [String], running: Set<String>, cancellation: CancellationFlag = CancellationFlag(), journal: OperationJournal? = nil, onResult: @Sendable (CleanupResult) -> Void = { _ in }, trash: @Sendable (URL) throws -> URL? = { url in
+        var destination: NSURL?
+        try FileManager.default.trashItem(at: url, resultingItemURL: &destination)
+        return destination as URL?
+    }) throws -> [CleanupResult] {
         guard Date().timeIntervalSince(plan.created) < 600 else { throw CleanupError.refused("计划超过 10 分钟，请重新扫描") }
         guard selected.isSubset(of: Set(plan.items.map(\.id))), !selected.isEmpty else { throw CleanupError.refused("选择无效") }
         var results: [CleanupResult] = []
+        func append(_ result: CleanupResult) { results.append(result); onResult(result) }
         for item in plan.items where selected.contains(item.id) {
-            if cancellation.isCancelled { results.append(CleanupResult(id: item.id, path: item.path, success: false, message: "已取消，未处理")); continue }
+            if cancellation.isCancelled { append(CleanupResult(id: item.id, path: item.path, success: false, message: "已取消，未处理")); continue }
+            var began = false
             do {
+                guard Date().timeIntervalSince(plan.created) < 600 else { throw CleanupError.refused("计划已过期，请重新扫描") }
                 let url = URL(fileURLWithPath: item.path)
                 try validate(url, kind: item.kind, bundleID: item.bundleID, protections: protections, running: running)
                 let (_, _, fingerprint) = try inspect(url, cancellation: cancellation)
                 guard fingerprint == item.fingerprint else { throw CleanupError.refused("内容已变化，请重新扫描") }
-                // Repeat the path/parent checks immediately before the reversible move.
                 try validate(url, kind: item.kind, bundleID: item.bundleID, protections: protections, running: running)
                 if cancellation.isCancelled { throw CancellationError() }
-                try trash(url)
-                results.append(CleanupResult(id: item.id, path: item.path, success: true, message: "已移至废纸篓，可在 Finder 中找回"))
-            } catch is CancellationError { results.append(CleanupResult(id: item.id, path: item.path, success: false, message: "已取消，未处理")) }
-            catch { results.append(CleanupResult(id: item.id, path: item.path, success: false, message: error.localizedDescription)) }
+                try journal?.begin(item); began = true
+                let destination = try trash(url)
+                var message = "已移至废纸篓，可在操作记录中恢复"
+                do { try journal?.finish(id: item.id, state: "moved", trashPath: destination?.path, message: message) }
+                catch { message = "已移至废纸篓，但记录保存失败：\(error.localizedDescription)。请在 Finder 中核对" }
+                var result = CleanupResult(id: item.id, path: item.path, success: true, message: message)
+                result.trashPath = destination?.path
+                append(result)
+            } catch {
+                let message = error is CancellationError ? "已取消，未处理" : error.localizedDescription
+                if began { try? journal?.finish(id: item.id, state: "failed", message: message) }
+                append(CleanupResult(id: item.id, path: item.path, success: false, message: message))
+            }
         }
         return results
+    }
+    public func restore(_ entry: JournalEntry, journal: OperationJournal, protections: [String], cancellation: CancellationFlag = CancellationFlag()) throws {
+        guard entry.state == "moved", let trashPath = entry.trashPath else { throw CleanupError.refused("该记录不能自动恢复，请在 Finder 中核对") }
+        let fm = FileManager.default
+        let source = URL(fileURLWithPath: trashPath), destination = URL(fileURLWithPath: entry.originalPath)
+        guard within(source.path, home.appendingPathComponent(".Trash").path), source.path != home.appendingPathComponent(".Trash").path else { throw CleanupError.refused("只支持从当前用户废纸篓恢复") }
+        try checkLinks(source); try checkLinks(destination.deletingLastPathComponent())
+        guard !blocked(destination.path, protections: protections) else { throw CleanupError.refused("目标受保护，请先检查保护设置") }
+        guard !fm.fileExists(atPath: destination.path), (try? fm.attributesOfItem(atPath: destination.path)) == nil else { throw CleanupError.refused("原位置已有同名项目，不会覆盖") }
+        let parent = destination.deletingLastPathComponent().path
+        guard (within(destination.path, home.path) && !within(destination.path, home.appendingPathComponent(".Trash").path)) || (entry.kind == .application && parent == "/Applications") else { throw CleanupError.refused("恢复位置不在允许范围") }
+        if let id = entry.bundleID, !NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty { throw CleanupError.refused("关联应用正在运行，请退出后再恢复") }
+        let (_, _, fingerprint) = try inspect(source, cancellation: cancellation)
+        guard fingerprint == entry.fingerprint else { throw CleanupError.refused("废纸篓中的项目已变化，请在 Finder 中手动核对") }
+        if cancellation.isCancelled { throw CancellationError() }
+        try journal.finish(id: entry.id, state: "restoring", message: "开始恢复，异常退出后请核对原路径")
+        do { try fm.moveItem(at: source, to: destination) }
+        catch { try? journal.finish(id: entry.id, state: "moved", message: "恢复失败：\(error.localizedDescription)"); throw error }
+        try journal.finish(id: entry.id, state: "restored", message: "已恢复到原路径")
     }
 }
