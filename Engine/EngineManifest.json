@@ -1,7 +1,10 @@
 {
   "schemaVersion": 1,
   "protocolVersion": 1,
-  "engineVersion": "1.53.0 (待集成)",
-  "state": "unavailable",
-  "tools": {"status": "status-go", "analyze": "analyze-go"}
+  "engineVersion": "1.53.0",
+  "state": "ready",
+  "tools": {
+    "status": "status-go",
+    "analyze": "analyze-go"
+  }
 }

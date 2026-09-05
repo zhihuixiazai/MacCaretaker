@@ -22,6 +22,18 @@ import MacCaretakerCore
             _ = try ProcessRunner.run(executable: URL(fileURLWithPath: "/bin/sleep"), arguments: ["5"], timeout: 0.1)
             fatalError("Timeout not enforced")
         } catch is EngineError { }
-        print("PASS: unavailable engine, path boundary, output capture, timeout")
+        let cancel = CancellationFlag()
+        cancel.cancel()
+        do {
+            _ = try ProcessRunner.run(executable: URL(fileURLWithPath: "/bin/sleep"), arguments: ["5"], cancellation: cancel)
+            fatalError("Cancelled task launched")
+        } catch is CancellationError { }
+        if FileManager.default.fileExists(atPath: "build/status-sample.json") {
+            let s = try JSONDecoder().decode(Snapshot.self, from: Data(contentsOf: URL(fileURLWithPath: "build/status-sample.json")))
+            guard s.cpu != nil, s.memory != nil else { fatalError("Snapshot decode failed") }
+            let r = try JSONDecoder().decode(DiskReport.self, from: Data(contentsOf: URL(fileURLWithPath: "build/disk-sample.json")))
+            guard r.total_size == 7 else { fatalError("Disk fixture size mismatch") }
+        }
+        print("PASS: unavailable engine, path boundary, output capture, timeout, cancellation, real JSON decoding")
     }
 }

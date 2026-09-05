@@ -12,6 +12,6 @@ xcrun swiftc -swift-version 6 -sdk "$SDK" -target arm64-apple-macos14.0 -parse-a
 xcrun swiftc -swift-version 6 -sdk "$SDK" -target arm64-apple-macos14.0 -parse-as-library -I "$OUT/modules" App/MacCaretakerApp.swift "$OUT/modules/Core.o" -o "$APP/Contents/MacOS/MacCaretaker"
 cp Configuration/Info.plist "$APP/Contents/Info.plist"
 cp Engine/EngineManifest.json "$APP/Contents/Resources/EngineManifest.json"
-if [ -d Engine/Artifacts ]; then cp -R Engine/Artifacts/. "$APP/Contents/Helpers/"; fi
+"$ROOT/Scripts/embed-engine.sh" "$APP"
 codesign --force --options runtime --sign - "$APP"
 printf 'Built: %s\n' "$APP"

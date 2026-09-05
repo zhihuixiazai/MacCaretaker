@@ -196,3 +196,7 @@ V0.1 性能目标：窗口尽快呈现，采集不阻塞主线程；仅按需重
 - [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)：外部分发公证流程。
 
 本文描述技术决策与待验证目标，不表示 App、打包或授权流程已经实现。
+
+## 13. 0.2.0 实施记录（2026-09-05）
+
+已实现独立内置 status/analyze 引擎。为缩小运行依赖，应用列表改为原生枚举，历史仅记录本 App 行为，暂不使用 CLI 的应用列表与历史脚本。实时状态暂采用有取消能力的快照轮询（采集完成后 5 秒），NDJSON 持续流留待优化。源码、编译器与依赖已锁定校验，App 与内置组件采用本地签名；详细验证和缺口见 DEVELOPMENT_STATUS.md。

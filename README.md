@@ -1,6 +1,6 @@
 # Mac 管家（暂定名）
 
-基于 Mole CLI 的中文 macOS 图形化管理工具。当前处于项目初始化阶段。
+基于 Mole CLI 的中文 macOS 图形化管理工具。当前已实现首批只读功能与本地安装包。
 
 目标是内置引擎、可从 Finder 独立启动的 macOS App，使用者无需另外安装 Mole 或 Homebrew。
 
@@ -35,25 +35,29 @@
 
 本项目尚未引入上游源码，也尚未确定自身发布许可证。
 
+## 当前版本：0.2.0
+
+已接入内置引擎的系统状态与目录分析，以及原生应用列表和本 App 操作记录。支持目录下钻、取消扫描、应用搜索和 Finder 定位；清理及卸载尚未开放。
+
 ## 构建与运行
 
-首版骨架支持 Apple Silicon、macOS 14+。当前引擎明确处于待集成状态，页面不执行扫描或删除。
-
-使用现有 Apple Command Line Tools 即可构建本地开发 App：
+Apple Silicon、macOS 14+；本机已验证 macOS 26，最低系统仍待实机验证。
 
 ```sh
+./Scripts/build-engine.sh
 ./Scripts/build-local.sh
 open build/MacCaretaker.app
 ```
 
-安装完整 Xcode 后，可打开 `MacCaretaker.xcodeproj`，选择共享的 `MacCaretaker` Scheme 运行。当前使用本地临时签名，未做 Developer ID 分发签名或公证。
+首次构建需要联网获取锁定的源码、Go 编译器和模块。无需系统 Homebrew；运行时无需编译工具或网络。模块代理连接不畅时可设置 `GOPROXY=https://goproxy.cn,direct`。
 
-核心模块测试：
+完整 Xcode 可打开 `MacCaretaker.xcodeproj` 与共享 Scheme；需先构建引擎。当前环境仅验证了 Command Line Tools 构建，Xcode 构建尚未验收。
 
 ```sh
-./Scripts/test.sh
+./Scripts/smoke-test.sh   # 不依赖 Swift Testing 的核心检查
+./Scripts/package.sh      # build/MacCaretaker-0.2.0-arm64.dmg
 ```
 
-`Engine/README.md` 说明后续引擎集成步骤。当前只建立清单、加载校验和构建资源路径，未引入上游源码与二进制。
+Swift Testing 套件在带该模块的 Xcode 工具链下运行 `./Scripts/test.sh`。当前使用本地临时签名，未做 Developer ID 分发签名或公证。
 
-当前 Command Line Tools 环境缺少 Swift Testing 模块；可运行 `./Scripts/smoke-test.sh` 完成不依赖该框架的核心验证。完整测试套件需带 Swift Testing 的 Xcode 工具链。
+源码锁定与许可见 [引擎说明](Engine/README.md)；功能和验证范围见 [开发状态](docs/DEVELOPMENT_STATUS.md)。
