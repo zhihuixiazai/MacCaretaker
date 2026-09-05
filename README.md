@@ -35,9 +35,9 @@
 
 本项目尚未引入上游源码，也尚未确定自身发布许可证。
 
-## 当前版本：0.2.0
+## 当前版本：0.3.0 人工测试版
 
-已接入内置引擎的系统状态与目录分析，以及原生应用列表和本 App 操作记录。支持目录下钻、取消扫描、应用搜索和 Finder 定位；清理及卸载尚未开放。
+已接入内置引擎的系统状态与目录分析，以及原生应用列表和本 App 操作记录。支持目录下钻、取消扫描、应用搜索和 Finder 定位；新增清理与卸载计划、按项移至废纸篓、保护目录、CPU 趋势和记录导出；不永久删除或执行系统维护。
 
 ## 构建与运行
 
@@ -55,9 +55,11 @@ open build/MacCaretaker.app
 
 ```sh
 ./Scripts/smoke-test.sh   # 不依赖 Swift Testing 的核心检查
-./Scripts/package.sh      # build/MacCaretaker-0.2.0-arm64.dmg
+./Scripts/package.sh      # build/MacCaretaker-0.3.0-arm64.dmg
 ```
 
 Swift Testing 套件在带该模块的 Xcode 工具链下运行 `./Scripts/test.sh`。当前使用本地临时签名，未做 Developer ID 分发签名或公证。
 
 源码锁定与许可见 [引擎说明](Engine/README.md)；功能和验证范围见 [开发状态](docs/DEVELOPMENT_STATUS.md)。
+
+人工验收请参照 [测试清单](docs/MANUAL_TEST.md)。DMG 附带惰性样本；先复制到个人目录测试。
