@@ -10,6 +10,7 @@ export SWIFT_MODULECACHE_PATH="$OUT/ModuleCache"
 SDK=$(xcrun --sdk macosx --show-sdk-path)
 xcrun swiftc -swift-version 6 -sdk "$SDK" -target arm64-apple-macos14.0 -parse-as-library -emit-module -emit-object -module-name MacCaretakerCore Packages/MacCaretakerCore/Sources/MacCaretakerCore/Engine.swift -emit-module-path "$OUT/modules/MacCaretakerCore.swiftmodule" -o "$OUT/modules/Core.o"
 xcrun swiftc -swift-version 6 -sdk "$SDK" -target arm64-apple-macos14.0 -parse-as-library -I "$OUT/modules" App/MacCaretakerApp.swift "$OUT/modules/Core.o" -o "$APP/Contents/MacOS/MacCaretaker"
+cp App/Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Configuration/Info.plist "$APP/Contents/Info.plist"
 cp Engine/EngineManifest.json "$APP/Contents/Resources/EngineManifest.json"
 "$ROOT/Scripts/embed-engine.sh" "$APP"
