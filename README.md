@@ -2,9 +2,12 @@
 
 基于 Mole CLI 的中文 macOS 图形化管理工具。当前处于项目初始化阶段。
 
+目标是内置引擎、可从 Finder 独立启动的 macOS App，使用者无需另外安装 Mole 或 Homebrew。
+
 ## 项目文档
 
 - [产品需求文档（PRD）](docs/PRD.md)：阶段范围、页面流程、实现边界与验收标准。
+- [技术方案](docs/TECHNICAL_DESIGN.md)：原生 App 架构、内置引擎、权限、打包与开发顺序。
 
 ## 产品方向
 
