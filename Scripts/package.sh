@@ -14,7 +14,7 @@ cp Scripts/build-engine.sh "$STAGE/build-engine-reference.sh"
 printf '%s\n' 'Mac 管家 1.0.0 · 本地版' '将 App 拖入 Applications 后打开。内置引擎，无需另装 Mole。' '包含源码与开源许可；尚未进行 Developer ID 签名与 Apple 公证。' > "$STAGE/安装说明.txt"
 hdiutil create -volname 'Mac 管家 1.0.0' -srcfolder "$STAGE" -ov -format UDZO build/MacCaretaker-1.0.0-arm64.dmg
 hdiutil verify build/MacCaretaker-1.0.0-arm64.dmg
-shasum -a 256 build/MacCaretaker-1.0.0-arm64.dmg > build/MacCaretaker-1.0.0-arm64.dmg.sha256
+(cd build && shasum -a 256 MacCaretaker-1.0.0-arm64.dmg > MacCaretaker-1.0.0-arm64.dmg.sha256)
 
 # Remove only this invocation's generated staging directory, not prior artifacts.
 python3 - "$STAGE" <<'PY_CLEAN'
