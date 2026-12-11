@@ -97,7 +97,12 @@ extension AppModel {
     func exportDiagnostics() {
         let panel = NSSavePanel(); panel.nameFieldStringValue = "MacCaretaker-diagnostics.json"
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        let values: [String: String] = ["appVersion": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown", "os": ProcessInfo.processInfo.operatingSystemVersionString, "engine": engineMessage, "statusError": statusError ?? "", "architecture": "arm64", "lastSample": snapshot?.collected_at ?? "未采样", "scope": "不含完整扫描结果、操作记录或主机名"]
+#if arch(x86_64)
+        let archLabel = "x86_64"
+#else
+        let archLabel = "arm64"
+#endif
+        let values: [String: String] = ["appVersion": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown", "os": ProcessInfo.processInfo.operatingSystemVersionString, "engine": engineMessage, "statusError": statusError ?? "", "architecture": archLabel, "lastSample": snapshot?.collected_at ?? "未采样", "scope": "不含完整扫描结果、操作记录或主机名"]
         do { try JSONSerialization.data(withJSONObject: values, options: [.prettyPrinted, .sortedKeys]).write(to: url, options: .atomic) }
         catch { historyError = "诊断导出失败：\(error.localizedDescription)" }
     }
@@ -131,7 +136,11 @@ struct PreferencesView: View {
             Section("关于 Mac 管家") {
                 LabeledContent("版本", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "未知")
                 Text(model.engineMessage).textSelection(.enabled)
+#if arch(x86_64)
+                Text("本地版 · Intel x86_64 · 无云端服务\n由内置 Mole 引擎和原生清理服务提供功能。应用不自动下载更新，替换整个 App 即可升级，个人设置与记录保留。") .font(.caption).foregroundStyle(.secondary)
+#else
                 Text("本地版 · Apple Silicon · 无云端服务\n由内置 Mole 引擎和原生清理服务提供功能。应用不自动下载更新，替换整个 App 即可升级，个人设置与记录保留。") .font(.caption).foregroundStyle(.secondary)
+#endif
                 Button("查看开源许可") { if let url = Bundle.main.resourceURL?.appendingPathComponent("ThirdPartyNotices") { NSWorkspace.shared.open(url) } }
             }
         }.formStyle(.grouped).frame(minWidth: 560, minHeight: 560)

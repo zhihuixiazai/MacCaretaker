@@ -4,5 +4,7 @@
   "sourceURL": "https://codeload.github.com/tw93/Mole/tar.gz/1b9023b5f151c2d963bbcb9cb658f4824137b8aa",
   "sourceSHA256": "add4c33fac1f0802343c3d7f55d97e753327f3d8c1ea2c4a0cdc8366057b5a54",
   "goURL": "https://go.dev/dl/go1.27.1.darwin-arm64.tar.gz",
-  "goSHA256": "ee215d57e0ec269c60cc9ceca68e6bda321ba9ee5afe24f4b0988703c2d87d12"
+  "goSHA256": "ee215d57e0ec269c60cc9ceca68e6bda321ba9ee5afe24f4b0988703c2d87d12",
+  "goURL_x86_64": "https://go.dev/dl/go1.27.1.darwin-amd64.tar.gz",
+  "goSHA256_x86_64": "8f8f52c6649542cf027bbc9b9c68d1ec042f9f34808a40413f0b8b3f66f3caa4"
 }

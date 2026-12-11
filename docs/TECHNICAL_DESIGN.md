@@ -10,7 +10,7 @@
 | --- | --- |
 | 界面 | SwiftUI；必要时使用 AppKit 接入 Finder、目录选择与窗口行为 |
 | 语言与并发 | Swift 6，async/await 与 actor；界面状态在 MainActor 更新 |
-| 系统目标 | macOS 14+；首版 Apple Silicon arm64；Intel 暂不承诺 |
+| 系统目标 | macOS 14+；支持 Apple Silicon arm64 与 Intel x86_64 |
 | 引擎 | 随 App 打包固定版本的 Mole CLI 组件与项目适配代码 |
 | 工程 | Xcode App target + 本地 Swift Package 承载核心逻辑 |
 | 分发 | 首版 `.app`，对外分发提供签名、公证的 DMG；不走 Mac App Store |
@@ -44,7 +44,7 @@ flowchart TD
 
 以已核实的 Mole 1.53.0 为初始候选基线，在集成阶段解析并记录准确 tag、commit、源码校验值及构建工具版本。构建从固定源码生成产物，不从开发机 Homebrew 目录直接复制成发布依赖。
 
-保留所需 shell 库及脚本，并构建匹配 arm64 和最低系统版本的 Go 组件。Go 仅为开发依赖，最终交付编译后的可执行文件。
+保留所需 shell 库及脚本，并构建匹配目标架构（arm64 或 x86_64）和最低系统版本的 Go 组件。Go 仅为开发依赖，最终交付编译后的可执行文件。
 
 建议包结构：
 

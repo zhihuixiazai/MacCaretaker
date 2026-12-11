@@ -2,10 +2,10 @@
 
 ## 安装与准备
 
-1. 打开 `MacCaretaker-1.0.0-arm64.dmg`，将 MacCaretaker.app 拖入 Applications；先退出旧版本，再替换。
+1. 打开 `MacCaretaker-1.0.0-<arch>.dmg`（`<arch>` 为 `arm64` 或 `x86_64`，对应你的芯片），将 MacCaretaker.app 拖入 Applications；先退出旧版本，再替换。
 2. 将映像中的「测试样本」复制到个人 Documents 目录。样本中的 DMG 是用于清理测试的文本占位文件，不能挂载或安装。
 3. 从 Applications 打开 App。此版本为本地开发签名，尚未经过 Developer ID 签名及 Apple 公证。若系统阻止启动，请记录原文；不要关闭 Gatekeeper。
-4. App 适用于 Apple Silicon，目标 macOS 14+；当前自动验证环境为 macOS 26。无需另装 Mole、Homebrew 或联网运行。
+4. App 适用于 Apple Silicon 和 Intel，目标 macOS 14+；当前自动验证环境为 macOS 26。无需另装 Mole、Homebrew 或联网运行。
 
 ## 优先测试：清理
 

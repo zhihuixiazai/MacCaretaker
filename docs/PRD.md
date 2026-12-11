@@ -64,7 +64,7 @@
 
 ## 6. 数据接入与实现方向
 
-采用 SwiftUI 原生界面，以独立适配层调用 App 内置的固定版本 Mole 引擎；业务界面不直接解析终端展示文本。目标 macOS 14+，首版 Apple Silicon，需实机验证兼容性。构建与分发详见 [技术方案](TECHNICAL_DESIGN.md)。
+采用 SwiftUI 原生界面，以独立适配层调用 App 内置的固定版本 Mole 引擎；业务界面不直接解析终端展示文本。目标 macOS 14+，支持 Apple Silicon 与 Intel x86_64，需实机验证兼容性。构建与分发详见 [技术方案](TECHNICAL_DESIGN.md)。
 
 已核实的本机基线为 Mole CLI 1.53.0，以下能力需在开发时做版本检测与集成验证：
 

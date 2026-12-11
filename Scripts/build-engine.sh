@@ -3,10 +3,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 python3 - <<'PY'
-import json,hashlib,pathlib,subprocess,tarfile
+import json,hashlib,pathlib,subprocess,tarfile,platform
 lock=json.load(open('Engine/engine-lock.json'))
 base=pathlib.Path('build/vendor'); base.mkdir(parents=True,exist_ok=True)
-for filename,url,sha in [('go.tar.gz',lock['goURL'],lock['goSHA256']),('mole.tar.gz',lock['sourceURL'],lock['sourceSHA256'])]:
+goarch=platform.machine()
+goURL=lock.get(f'goURL_{goarch}', lock['goURL'])
+goSHA=lock.get(f'goSHA256_{goarch}', lock['goSHA256'])
+for filename,url,sha in [('go.tar.gz',goURL,goSHA),('mole.tar.gz',lock['sourceURL'],lock['sourceSHA256'])]:
  p=base/filename
  if not p.exists(): subprocess.run(['curl','-fsSL','--max-time','180',url,'-o',str(p)],check=True)
  if hashlib.sha256(p.read_bytes()).hexdigest()!=sha: raise SystemExit('Checksum mismatch: '+str(p))
@@ -19,7 +22,7 @@ for filename,url,sha in [('go.tar.gz',lock['goURL'],lock['goSHA256']),('mole.tar
     if not linked.is_relative_to(base.resolve()): raise SystemExit('Unsafe archive link')
   t.extractall(base)
 PY
-export GOCACHE="$ROOT/build/go-cache" GOPATH="$ROOT/build/go-path" GOTOOLCHAIN=local CGO_ENABLED=0 GOOS=darwin GOARCH=arm64
+export GOCACHE="$ROOT/build/go-cache" GOPATH="$ROOT/build/go-path" GOTOOLCHAIN=local CGO_ENABLED=0
 mkdir -p Engine/Artifacts Engine/Notices
 cd "$ROOT/build/vendor/Mole-1b9023b5f151c2d963bbcb9cb658f4824137b8aa"
 "$ROOT/build/vendor/go/bin/go" mod download

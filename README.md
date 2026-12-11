@@ -4,9 +4,9 @@
 
 ## 下载与安装
 
-[**下载 Mac 管家 1.0.0 · Apple Silicon 安装包**](https://github.com/terrencebupt/MacCaretaker/releases/download/v1.0.0/MacCaretaker-1.0.0-arm64.dmg) · [版本说明与校验文件](https://github.com/terrencebupt/MacCaretaker/releases/tag/v1.0.0)
+[**下载 Mac 管家 1.0.0 · Apple Silicon 安装包**](https://github.com/terrencebupt/MacCaretaker/releases/download/v1.0.0/MacCaretaker-1.0.0-arm64.dmg) · [**下载 Mac 管家 1.0.0 · Intel 安装包**](https://github.com/terrencebupt/MacCaretaker/releases/download/v1.0.0/MacCaretaker-1.0.0-x86_64.dmg) · [版本说明与校验文件](https://github.com/terrencebupt/MacCaretaker/releases/tag/v1.0.0)
 
-当前提供 **1.0.0 公开测试版**，适用于 Apple Silicon（M 系列芯片）的 Mac，目标系统 macOS 14 或更新版本；已在 macOS 26 验证核心功能，最低系统与完整界面流程仍在验收。Intel Mac 暂不支持。
+当前提供 **1.0.0 公开测试版**，适用于 Apple Silicon（M 系列芯片）和 Intel 的 Mac，目标系统 macOS 14 或更新版本；已在 macOS 26 验证核心功能，最低系统与完整界面流程仍在验收。
 
 1. 下载上方的 `.dmg` 安装包。无需下载 GitHub 的 `Source code` 压缩包，也无需安装开发工具。
 2. 双击打开 DMG，将其中的 **MacCaretaker.app** 拖到 **Applications（应用程序）**。
@@ -78,7 +78,7 @@ shasum -a 256 -c MacCaretaker-1.0.0-arm64.dmg.sha256
 
 ## 构建与验证
 
-Apple Silicon、目标 macOS 14+，当前实测环境 macOS 26。完整 Xcode、最低系统与干净机器仍需人工验收。
+支持 Apple Silicon 和 Intel x86_64，目标 macOS 14+，当前实测环境 macOS 26。完整 Xcode、最低系统与干净机器仍需人工验收。
 
 ```sh
 ./Scripts/build-engine.sh
@@ -88,9 +88,9 @@ Apple Silicon、目标 macOS 14+，当前实测环境 macOS 26。完整 Xcode、
 ./Scripts/package.sh
 ```
 
-首次引擎构建需联网；源码、Go 编译器及模块校验固定。网络代理可通过 GOPROXY 配置。原生集成测试会将程序自建的临时文件移至真实废纸篓再恢复。构建产物位于 `build/`；安装包为 `MacCaretaker-1.0.0-arm64.dmg`。完整 Xcode 可打开工程与共享 Scheme。
+首次引擎构建需联网；源码、Go 编译器及模块校验固定。网络代理可通过 GOPROXY 配置。原生集成测试会将程序自建的临时文件移至真实废纸篓再恢复。构建产物位于 `build/`；安装包为 `MacCaretaker-1.0.0-<arch>.dmg`（`<arch>` 为 `arm64` 或 `x86_64`，由构建机器的 `uname -m` 自动检测，也可通过 `TARGET_ARCH` 环境变量指定）。完整 Xcode 可打开工程与共享 Scheme。
 
-当前为本地临时签名，未做 Developer ID 签名及 Apple 公证，不含 Intel 版本。不提供管理员提权、永久删除、废纸篓清空、全量系统优化或自动更新。
+当前为本地临时签名，未做 Developer ID 签名及 Apple 公证。不提供管理员提权、永久删除、废纸篓清空、全量系统优化或自动更新。
 
 ## 文档与版本管理
 
