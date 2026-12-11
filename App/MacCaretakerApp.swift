@@ -15,12 +15,7 @@ import MacCaretakerCore
             CommandGroup(replacing: .help) { Button("Mac 管家使用指南") { model.openGuide() } }
         }
         Settings { PreferencesView(model: model).preferredColorScheme(model.colorScheme) }
-        MenuBarExtra(isInserted: $model.menuBarEnabled) {
-            MenuStatusView(model: model)
-        } label: {
-            Label("Mac 管家", systemImage: "desktopcomputer")
-                .task(id: model.monitorInterval) { await model.monitor() }
-        }.menuBarExtraStyle(.window)
+        // MenuBarExtra temporarily disabled for x86_64 performance
     }
 }
 @MainActor @Observable final class AppModel {
@@ -172,7 +167,6 @@ struct MainView: View {
     @State private var search = ""
     @State private var diskSearch = ""
     @Environment(\.scenePhase) private var phase
-    private var statusActive: Bool { !model.menuBarEnabled && phase == .active && (selection == "概览" || selection == "实时状态") }
     var body: some View {
         NavigationSplitView {
             List(pages, id: \.self, selection: $selection) { page in Label(page, systemImage: icon(page)).tag(page) }
@@ -193,11 +187,12 @@ struct MainView: View {
             }.padding(28).navigationTitle(selection ?? "概览")
         }
         .tint(.teal)
-        .task(id: "\(statusActive)-\(model.monitorInterval)") {
-            guard statusActive else { return }
+        .task(id: selection) { if selection == "应用管理" && model.apps.isEmpty { await model.loadApps() } }
+        .task(id: "\(phase == .active)-\(model.monitorInterval)") {
+            guard phase == .active, (selection == "概览" || selection == "实时状态") else { return }
             await model.monitor()
         }
-        .task(id: selection) { if selection == "应用管理" && model.apps.isEmpty { await model.loadApps() } }
+        .onAppear { if model.snapshot == nil { Task { await model.refreshStatus() } } }
         .sheet(isPresented: $model.showReview) { CleanupReview(model: model) }
         .onDisappear { model.scanTask?.cancel(); model.cleanupCancel?.cancel() }
     }
